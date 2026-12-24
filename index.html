@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090711">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="HDY CURIOSOS — receba mensagens anônimas com um link só seu.">
+  <title>HDY CURIOSOS — Mensagens anônimas</title>
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="style.css">
+
+  <!-- 1) Supabase SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+
+  <!-- 2) Config embutida (substitui o config.js) -->
+  <script>
+    window.HDY_CONFIG = {
+      SUPABASE_URL: "https://krkbvorwwvehjwrjbdyx.supabase.co",
+      SUPABASE_ANON_KEY: "sb_publishable_7enOP7P5Pmy3wEZaxTbrgA_hSkS3wJP"
+    };
+  </script>
+
+  <!-- 3) App -->
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Pular para o conteúdo</a>
+
+  <header>
+    <a class="brand" href="#" aria-label="HDY Curiosos — página inicial">HDY <b>CURIOSOS.</b></a>
+    <span aria-hidden="true">✦ MENSAGENS ANÔNIMAS</span>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="eyebrow">✦ SEU ESPAÇO, SUAS REGRAS</p>
+      <h1 id="hero-title">Fale o que<br>quiser. <em>Sem nome.</em></h1>
+      <p>Crie seu link e descubra o que as pessoas têm a dizer.</p>
+    </section>
+
+    <section class="panel" id="authPanel" aria-labelledby="auth-title">
+      <p class="eyebrow">✦ SUA CONTA</p>
+      <h2 id="auth-title">Entre ou crie sua conta</h2>
+      <p class="muted">Só você poderá abrir sua caixa de entrada.</p>
+
+      <form id="authForm" novalidate>
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="voce@email.com">
+
+        <label for="password">Senha</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="Mínimo de 8 caracteres">
+
+        <div class="buttons">
+          <button class="primary" type="submit" id="loginBtn">Entrar</button>
+          <button class="secondary" type="button" id="signupBtn">＋ Criar perfil</button>
+        </div>
+      </form>
+
+      <p class="tiny" id="authNote">
+        Novo por aqui? Toque em “Criar perfil”, cadastre seu e-mail e senha e depois escolha seu nome de usuário e link.
+      </p>
+    </section>
+
+    <section id="appPanel" hidden aria-label="Painel do usuário">
+      <section class="panel" aria-labelledby="profile-title">
+        <div class="profile">
+          <div class="avatar" id="avatar" aria-hidden="true">H</div>
+          <div class="grow">
+            <p class="tiny" id="profile-title">SEU PERFIL</p>
+            <strong id="username">@seu_usuario</strong>
+            <div class="online">● Conta conectada</div>
+          </div>
+          <button class="secondary compact" id="editProfile" type="button">Editar</button>
+        </div>
+
+        <div class="linkbox">
+          <div class="grow min0">
+            <p class="tiny">SEU LINK ANÔNIMO</p>
+            <strong id="profileLink">Configure seu perfil</strong>
+          </div>
+          <button class="secondary compact" id="copyLink" type="button">Copiar</button>
+        </div>
+
+        <div class="buttons">
+          <button class="primary" id="shareLink" type="button">WhatsApp</button>
+          <button class="secondary" id="refresh" type="button">Atualizar caixa</button>
+          <button class="secondary" id="logout" type="button">Sair</button>
+        </div>
+      </section>
+
+      <div class="sectionhead">
+        <div>
+          <p class="tiny">SEU ESPAÇO</p>
+          <h2>Caixa de entrada <span class="count" id="count" aria-label="Total de mensagens">0</span></h2>
+        </div>
+        <button class="secondary compact" id="clearAll" type="button">Limpar</button>
+      </div>
+
+      <div id="inbox" aria-live="polite">
+        <div class="panel empty">Carregando mensagens...</div>
+      </div>
+    </section>
+
+    <section class="panel send" id="sendPanel" hidden aria-labelledby="send-title">
+      <p class="eyebrow">✦ MODO ANÔNIMO</p>
+      <h2 id="send-title">Deixe uma mensagem</h2>
+      <p class="muted">Escreva algo legal. Não inclua dados pessoais seus ou de outras pessoas.</p>
+
+      <form id="sendForm">
+        <label class="sr-only" for="messageText">Sua mensagem</label>
+        <textarea id="messageText" name="message" maxlength="500" required placeholder="Escreva sua mensagem aqui..."></textarea>
+
+        <div class="sticker-tools">
+          <button class="secondary sticker-toggle" type="button" data-sticker-panel="sendStickers" aria-expanded="false" aria-controls="sendStickers">☺ Figurinhas</button>
+        </div>
+
+        <div class="sticker-panel" id="sendStickers" hidden>
+          <p class="sticker-title">Escolha uma figurinha</p>
+          <div class="sticker-grid" role="group" aria-label="Figurinhas">
+            <button type="button" data-sticker="🥹">🥹</button>
+            <button type="button" data-sticker="😍">😍</button>
+            <button type="button" data-sticker="😂">😂</button>
+            <button type="button" data-sticker="😭">😭</button>
+            <button type="button" data-sticker="😎">😎</button>
+            <button type="button" data-sticker="🤡">🤡</button>
+            <button type="button" data-sticker="👀">👀</button>
+            <button type="button" data-sticker="💜">💜</button>
+            <button type="button" data-sticker="❤️">❤️</button>
+            <button type="button" data-sticker="✨">✨</button>
+            <button type="button" data-sticker="🔥">🔥</button>
+            <button type="button" data-sticker="🫶">🫶</button>
+            <button type="button" data-sticker="🤍">🤍</button>
+            <button type="button" data-sticker="💀">💀</button>
+            <button type="button" data-sticker="🙄">🙄</button>
+            <button type="button" data-sticker="🥰">🥰</button>
+          </div>
+        </div>
+
+        <div class="formfoot">
+          <span id="charCount" aria-live="polite">0/500</span>
+          <button class="primary" id="sendBtn" type="submit">Enviar mensagem ↗️</button>
+        </div>
+      </form>
+
+      <div id="sendStatus" class="tiny" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer>
+    <b>HDY CURIOSOS.</b>
+    <span>Converse com respeito. ✦</span>
+  </footer>
+
+  <dialog id="profileDialog" class="modal" aria-labelledby="profileDialog-title">
+    <form id="profileForm">
+      <button type="button" class="x" data-close="profileDialog" aria-label="Fechar">×</button>
+      <p class="eyebrow">PERSONALIZAR</p>
+      <h2 id="profileDialog-title">Seu perfil</h2>
+
+      <label for="displayName">Nome de exibição</label>
+      <input id="displayName" name="displayName" maxlength="24" placeholder="Meu perfil" autocomplete="nickname">
+
+      <label for="handle">Nome do link</label>
+      <input id="handle" name="handle" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" required placeholder="meu_usuario" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <p class="tiny">Use de 3 a 20 letras, números ou underline.</p>
+
+      <button class="primary wide" type="submit">Salvar perfil</button>
+    </form>
+  </dialog>
+
+  <dialog id="replyDialog" class="modal" aria-labelledby="replyDialog-title">
+    <form id="replyForm">
+      <button type="button" class="x" data-close="replyDialog" aria-label="Fechar">×</button>
+      <p class="eyebrow">RESPOSTA</p>
+      <h2 id="replyDialog-title">Responder mensagem</h2>
+
+      <blockquote id="originalMessage"></blockquote>
+
+      <label class="sr-only" for="replyText">Sua resposta</label>
+      <textarea id="replyText" name="reply" maxlength="500" placeholder="Sua resposta..."></textarea>
+
+      <div class="sticker-tools">
+        <button class="secondary sticker-toggle" type="button" data-sticker-panel="replyStickers" aria-expanded="false" aria-controls="replyStickers">☺ Figurinhas</button>
+      </div>
+
+      <div class="sticker-panel" id="replyStickers" hidden>
+        <p class="sticker-title">Escolha uma figurinha</p>
+        <div class="sticker-grid" role="group" aria-label="Figurinhas">
+          <button type="button" data-sticker="🥹">🥹</button>
+          <button type="button" data-sticker="😍">😍</button>
+          <button type="button" data-sticker="😂">😂</button>
+          <button type="button" data-sticker="😭">😭</button>
+          <button type="button" data-sticker="😎">😎</button>
+          <button type="button" data-sticker="🤡">🤡</button>
+          <button type="button" data-sticker="👀">👀</button>
+          <button type="button" data-sticker="💜">💜</button>
+          <button type="button" data-sticker="❤️">❤️</button>
+          <button type="button" data-sticker="✨">✨</button>
+          <button type="button" data-sticker="🔥">🔥</button>
+          <button type="button" data-sticker="🫶">🫶</button>
+          <button type="button" data-sticker="🤍">🤍</button>
+          <button type="button" data-sticker="💀">💀</button>
+          <button type="button" data-sticker="🙄">🙄</button>
+          <button type="button" data-sticker="🥰">🥰</button>
+        </div>
+      </div>
+
+      <button class="primary wide" type="submit">Salvar resposta</button>
+      <button type="button" class="secondary wide" id="shareReply">Compartilhar no WhatsApp</button>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
